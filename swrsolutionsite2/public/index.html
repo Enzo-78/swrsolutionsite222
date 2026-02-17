@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWR Solution – Software Gaming Premium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080808;
+    --bg2: #0f0f0f;
+    --bg3: #161616;
+    --border: #222;
+    --border2: #2a2a2a;
+    --text: #f0f0f0;
+    --muted: #666;
+    --muted2: #444;
+    --accent: #d4ff00;
+    --accent2: #b8e600;
+    --red: #ff3b3b;
+    --radius: 12px;
+    --radius-lg: 20px;
+  }
+
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px; line-height: 1.6; overflow-x: hidden; }
+
+  /* Grain overlay */
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"); pointer-events: none; z-index: 9999; opacity: 0.4; }
+
+  h1,h2,h3,h4 { font-family: 'Syne', sans-serif; font-weight: 700; line-height: 1.15; }
+  a { color: inherit; text-decoration: none; }
+
+  .hidden { display: none !important; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── NAV ── */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 0 40px; height: 60px; display: flex; align-items: center; justify-content: space-between; background: rgba(8,8,8,0.85); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .nav-logo { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; letter-spacing: -0.5px; cursor: pointer; }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a { font-size: 13px; font-weight: 500; color: var(--muted); transition: color .2s; letter-spacing: 0.3px; cursor: pointer; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-actions { display: flex; gap: 10px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px; border-radius: 100px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer; transition: all .2s; border: none; }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--border2); }
+  .btn-accent { background: var(--accent); color: #000; font-weight: 600; }
+  .btn-accent:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-dark { background: var(--bg3); color: var(--text); border: 1px solid var(--border); }
+  .btn-dark:hover { border-color: var(--border2); background: #1c1c1c; }
+  .btn-sm { padding: 6px 16px; font-size: 12px; }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-danger:hover { background: #e63030; }
+
+  /* ── HERO ── */
+  .hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 120px 40px 80px; position: relative; overflow: hidden; }
+  .hero-glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -60%); width: 700px; height: 700px; background: radial-gradient(ellipse, rgba(212,255,0,0.06) 0%, transparent 70%); pointer-events: none; }
+  .hero-label { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 1px solid var(--border2); border-radius: 100px; font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 32px; }
+  .hero-label-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+  .hero h1 { font-size: clamp(52px, 8vw, 110px); letter-spacing: -3px; line-height: 1; margin-bottom: 24px; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero-sub { font-size: 18px; color: var(--muted); max-width: 500px; margin: 0 auto 48px; font-weight: 300; line-height: 1.7; }
+  .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-lg { padding: 14px 32px; font-size: 15px; }
+  .hero-stats { display: flex; gap: 48px; justify-content: center; margin-top: 80px; padding-top: 48px; border-top: 1px solid var(--border); }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -1px; }
+  .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-top: 4px; }
+
+  /* ── SECTION ── */
+  section { padding: 100px 40px; max-width: 1200px; margin: 0 auto; }
+  .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); margin-bottom: 16px; }
+  .section-title { font-size: clamp(32px, 4vw, 54px); letter-spacing: -2px; margin-bottom: 16px; }
+  .section-sub { font-size: 16px; color: var(--muted); max-width: 480px; font-weight: 300; line-height: 1.7; }
+
+  /* ── FEATURES ── */
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-top: 60px; }
+  .feature-card { background: var(--bg); padding: 36px 32px; transition: background .2s; }
+  .feature-card:hover { background: var(--bg2); }
+  .feature-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--bg3); border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 20px; }
+  .feature-card h4 { font-size: 16px; margin-bottom: 10px; letter-spacing: -0.3px; }
+  .feature-card p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  /* ── PRODUCTS ── */
+  .products-section { padding: 100px 40px; max-width: 1400px; margin: 0 auto; }
+  .products-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 48px; flex-wrap: wrap; gap: 20px; }
+  .category-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 32px; }
+  .cat-tab { padding: 7px 18px; border: 1px solid var(--border); border-radius: 100px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; transition: all .2s; background: transparent; font-family: 'DM Sans', sans-serif; }
+  .cat-tab:hover { color: var(--text); border-color: var(--border2); }
+  .cat-tab.active { background: var(--accent); color: #000; border-color: var(--accent); }
+  .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .product-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; transition: all .25s; cursor: pointer; }
+  .product-card:hover { border-color: var(--border2); transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+  .product-img { position: relative; aspect-ratio: 16/9; overflow: hidden; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 40px; }
+  .product-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; position: absolute; inset: 0; }
+  .product-card:hover .product-img img { transform: scale(1.05); }
+  .product-badge { position: absolute; top: 12px; left: 12px; background: var(--accent); color: #000; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 100px; font-family: 'Syne', sans-serif; z-index: 2; }
+  .product-category-tag { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); color: var(--muted); font-size: 10px; font-weight: 500; padding: 3px 9px; border-radius: 100px; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid var(--border); z-index: 2; }
+  .product-info { padding: 20px; }
+  .product-name { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.3px; }
+  .product-desc { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .product-footer { display: flex; align-items: center; justify-content: space-between; }
+  .price-current { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; }
+  .price-original { font-size: 13px; color: var(--muted); text-decoration: line-through; margin-left: 6px; }
+  .price-from { font-size: 10px; color: var(--muted); display: block; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .product-buy-btn { background: var(--bg3); border: 1px solid var(--border); color: var(--text); font-size: 12px; font-weight: 600; padding: 8px 16px; border-radius: 100px; cursor: pointer; transition: all .2s; font-family: 'DM Sans', sans-serif; }
+  .product-buy-btn:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  /* ── FAQ ── */
+  .faq-grid { margin-top: 60px; }
+  .faq-item { border-bottom: 1px solid var(--border); }
+  .faq-q { padding: 24px 0; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 600; letter-spacing: -0.3px; transition: color .2s; gap: 20px; }
+  .faq-q:hover { color: var(--accent); }
+  .faq-arrow { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .3s; font-size: 14px; }
+  .faq-item.open .faq-arrow { background: var(--accent); color: #000; border-color: var(--accent); transform: rotate(45deg); }
+  .faq-a { overflow: hidden; max-height: 0; transition: max-height .3s ease; }
+  .faq-a-inner { padding-bottom: 24px; color: var(--muted); font-size: 15px; line-height: 1.8; font-weight: 300; }
+  .faq-item.open .faq-a { max-height: 300px; }
+
+  /* ── FOOTER ── */
+  footer { border-top: 1px solid var(--border); padding: 60px 40px; }
+  .footer-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 60px; }
+  .footer-brand p { font-size: 14px; color: var(--muted); line-height: 1.8; margin-top: 16px; max-width: 260px; font-weight: 300; }
+  .footer-col h5 { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 20px; color: var(--text); }
+  .footer-col a { display: block; font-size: 14px; color: var(--muted); margin-bottom: 12px; transition: color .2s; font-weight: 300; cursor: pointer; }
+  .footer-col a:hover { color: var(--text); }
+  .footer-bottom { max-width: 1200px; margin: 40px auto 0; padding-top: 24px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .footer-bottom p { font-size: 13px; color: var(--muted); }
+
+  /* ── MODAL ── */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity .2s; overflow-y: auto; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--radius-lg); padding: 40px; width: 100%; max-width: 460px; position: relative; transform: translateY(20px); transition: transform .3s; margin: auto; }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-large { max-width: 700px; max-height: 90vh; overflow-y: auto; }
+  .modal-close { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg3); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--muted); transition: all .2s; z-index: 10; }
+  .modal-close:hover { color: var(--text); border-color: var(--border2); }
+  .modal h3 { font-size: 24px; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .modal-sub { font-size: 14px; color: var(--muted); margin-bottom: 32px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); display: block; margin-bottom: 8px; }
+  .form-input, .form-textarea, .form-select { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; transition: border-color .2s; outline: none; }
+  .form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--accent); }
+  .form-input::placeholder { color: var(--muted2); }
+  .form-textarea { resize: vertical; min-height: 80px; }
+  .form-submit { width: 100%; margin-top: 8px; padding: 14px; font-size: 15px; font-weight: 600; }
+  .modal-switch { text-align: center; margin-top: 20px; font-size: 13px; color: var(--muted); }
+  .modal-switch a { color: var(--accent); cursor: pointer; }
+  .form-error { background: rgba(255,59,59,0.1); border: 1px solid rgba(255,59,59,0.3); color: var(--red); padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none; }
+  .form-error.show { display: block; }
+  .form-success { background: rgba(212,255,0,0.1); border: 1px solid rgba(212,255,0,0.3); color: var(--accent); padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
+
+  /* Product Modal */
+  .product-modal { max-width: 560px; }
+  .product-modal-img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: var(--radius); margin-bottom: 24px; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 48px; }
+  .product-modal-img img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); }
+  .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 20px 0; }
+  .plan-option { border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; cursor: pointer; transition: all .2s; text-align: center; position: relative; }
+  .plan-option:hover { border-color: var(--border2); background: var(--bg3); }
+  .plan-option.selected { border-color: var(--accent); background: rgba(212,255,0,0.05); }
+  .plan-name { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .plan-price { font-size: 20px; font-weight: 700; font-family: 'Syne', sans-serif; }
+  .plan-price small { font-size: 12px; color: var(--muted); font-family: 'DM Sans', sans-serif; font-weight: 400; }
+  .plan-best { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--accent); color: #000; font-size: 9px; font-weight: 700; padding: 2px 8px; border-radius: 100px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+
+  /* ── DASHBOARD ── */
+  .dash-layout { display: flex; min-height: 100vh; padding-top: 60px; }
+  .sidebar { width: 240px; background: var(--bg2); border-right: 1px solid var(--border); padding: 32px 0; position: fixed; top: 60px; bottom: 0; overflow-y: auto; }
+  .sidebar-section { margin-bottom: 32px; }
+  .sidebar-label { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); padding: 0 20px; margin-bottom: 8px; }
+  .sidebar-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-size: 14px; color: var(--muted); cursor: pointer; transition: all .15s; border-left: 2px solid transparent; }
+  .sidebar-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .sidebar-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(212,255,0,0.05); }
+  .sidebar-icon { font-size: 16px; width: 20px; text-align: center; }
+  .dash-main { flex: 1; margin-left: 240px; padding: 40px; }
+  .dash-header { margin-bottom: 36px; }
+  .dash-title { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 4px; }
+  .dash-subtitle { font-size: 14px; color: var(--muted); }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .stat-card { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+  .stat-card-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .stat-card-value { font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -1px; margin-bottom: 4px; }
+  .stat-card-change { font-size: 12px; color: var(--accent); }
+  .table-card { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 24px; }
+  .table-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .table-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: -0.5px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 12px 24px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); border-bottom: 1px solid var(--border); font-weight: 500; }
+  td { padding: 14px 24px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+  .badge-green { background: rgba(212,255,0,0.15); color: var(--accent); }
+  .badge-red { background: rgba(255,59,59,0.15); color: var(--red); }
+  .badge-gray { background: rgba(255,255,255,0.07); color: var(--muted); }
+  .key-box { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; font-family: 'Courier New', monospace; font-size: 13px; color: var(--accent); letter-spacing: 1px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0; flex-wrap: wrap; }
+  .copy-btn { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 6px; color: var(--muted); padding: 4px 10px; font-size: 11px; cursor: pointer; transition: all .2s; flex-shrink: 0; }
+  .copy-btn:hover { color: var(--text); border-color: var(--border2); }
+
+  /* Plan Editor */
+  .plan-editor { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+  .plan-editor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .plan-editor-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .image-preview { width: 100%; max-width: 300px; aspect-ratio: 16/9; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-top: 8px; }
+  .image-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* Revenue Block */
+  .revenue-block { background: linear-gradient(135deg, rgba(212,255,0,0.08), rgba(212,255,0,0.02)); border: 1px solid rgba(212,255,0,0.15); border-radius: var(--radius-lg); padding: 28px; margin-bottom: 24px; }
+  .revenue-main { font-family: 'Syne', sans-serif; font-size: 52px; font-weight: 800; letter-spacing: -2px; color: var(--text); margin: 8px 0; }
+  .revenue-sub { font-size: 13px; color: var(--muted); }
+  .revenue-details { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border); }
+  .revenue-detail-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .revenue-detail-val { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+
+  /* Charts */
+  .chart-bar-container { margin-top: 16px; }
+  .chart-bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .chart-bar-label { font-size: 12px; color: var(--muted); width: 120px; flex-shrink: 0; }
+  .chart-bar-track { flex: 1; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; }
+  .chart-bar-fill { height: 100%; border-radius: 4px; background: var(--accent); transition: width 1s ease; }
+  .chart-bar-val { font-size: 12px; font-weight: 600; width: 60px; text-align: right; }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .empty-state-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+
+  .fade-up { opacity: 0; transform: translateY(30px); transition: opacity .6s ease, transform .6s ease; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    .hero { padding: 100px 20px 60px; }
+    .hero h1 { font-size: 52px; letter-spacing: -2px; }
+    section, .products-section { padding: 60px 20px; }
+    .hero-stats { gap: 24px; flex-wrap: wrap; }
+    .footer-inner { grid-template-columns: 1fr; gap: 40px; }
+    .footer-bottom { flex-direction: column; gap: 16px; text-align: center; }
+    .plans-grid { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .dash-main { margin-left: 0; padding: 20px; }
+    .revenue-details { grid-template-columns: 1fr; }
+    .plan-editor-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">SWR<span>.</span></div>
+  <div class="nav-links">
+    <a onclick="scrollToSection('products')">Produits</a>
+    <a onclick="scrollToSection('features')">Pourquoi nous</a>
+    <a onclick="scrollToSection('faq')">FAQ</a>
+  </div>
+  <div class="nav-actions" id="navActions">
+    <button class="btn btn-ghost" onclick="openAuth('login')">Se connecter</button>
+    <button class="btn btn-accent" onclick="openAuth('register')">Commencer</button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-glow"></div>
+    <div>
+      <div class="hero-label">
+        <span class="hero-label-dot"></span>
+        Livraison instantanée · Support 24/7
+      </div>
+      <h1>Dominez.<br>Chaque<br><em>Game.</em></h1>
+      <p class="hero-sub">Solutions logicielles premium pour gamers exigeants. Simple à installer, indétectable, mis à jour en permanence.</p>
+      <div class="hero-cta">
+        <a onclick="scrollToSection('products')" class="btn btn-accent btn-lg">Voir les produits</a>
+        <a href="https://discord.gg" target="_blank" class="btn btn-dark btn-lg">Rejoindre Discord</a>
+      </div>
+      <div class="hero-stats fade-up">
+        <div class="stat-item">
+          <div class="stat-num">4 700+</div>
+          <div class="stat-label">Clients satisfaits</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">12 000+</div>
+          <div class="stat-label">Commandes livrées</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">4.9/5</div>
+          <div class="stat-label">Note moyenne</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">99.9%</div>
+          <div class="stat-label">Uptime garanti</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="fade-up">
+      <div class="section-label">Pourquoi SWR</div>
+      <h2 class="section-title">Conçu pour les<br>performeurs.</h2>
+      <p class="section-sub">Tout ce dont tu as besoin pour dominer, dans une interface propre et sans friction.</p>
+    </div>
+    <div class="features-grid fade-up">
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h4>Livraison Instantanée</h4>
+        <p>Ta clé de licence est envoyée immédiatement après paiement sur ton email. Zéro attente.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🛡</div>
+        <h4>Indétectable</h4>
+        <p>Nos solutions sont régulièrement mises à jour pour rester en avance sur les systèmes anti-cheat.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💳</div>
+        <h4>Paiement Sécurisé</h4>
+        <p>Carte, PayPal, Crypto. Tes données bancaires ne sont jamais stockées sur nos serveurs.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎮</div>
+        <h4>Multi-Jeux</h4>
+        <p>Valorant, CS2, Fortnite, FiveM et plus. Un compte, tous tes outils, une seule interface.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📋</div>
+        <h4>Setup Guidé</h4>
+        <p>Documentation claire et support Discord réactif pour une installation sans prise de tête.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔄</div>
+        <h4>Mises à Jour Auto</h4>
+        <p>Toutes les updates incluses dans ta licence. Toujours compatible avec la dernière version du jeu.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <div class="products-section" id="products">
+    <div class="products-header fade-up">
+      <div>
+        <div class="section-label">Notre Catalogue</div>
+        <h2 class="section-title">Nos Produits</h2>
+      </div>
+    </div>
+    <div class="category-tabs fade-up" id="categoryTabs"></div>
+    <div class="products-grid" id="productsGrid" style="margin-top: 32px;"></div>
+  </div>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="fade-up">
+      <div class="section-label">FAQ</div>
+      <h2 class="section-title">Questions fréquentes.</h2>
+    </div>
+    <div class="faq-grid fade-up" id="faqGrid">
+      <div class="faq-item">
+        <div class="faq-q">Quels modes de paiement acceptez-vous ? <span class="faq-arrow">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Nous acceptons les cartes bancaires (Visa, MasterCard), PayPal et les cryptomonnaies. Si tu veux ajouter un mode de paiement, contacte-nous sur Discord.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">La livraison est-elle vraiment instantanée ? <span class="faq-arrow">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Oui. Ta clé de licence est envoyée immédiatement à ton adresse email dès que le paiement est confirmé. Tu peux aussi la retrouver dans ton dashboard.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Est-ce que mes produits reçoivent des mises à jour ? <span class="faq-arrow">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Absolument. Toutes les mises à jour sont incluses dans ta licence, peu importe la durée choisie. Nos équipes maintiennent les produits à jour après chaque patch de jeu.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Quelle est votre politique de remboursement ? <span class="faq-arrow">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Nos produits étant numériques et livrés instantanément, nous ne proposons généralement pas de remboursement une fois la clé utilisée. Si tu rencontres un problème technique, contacte notre support.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Comment contacter le support ? <span class="faq-arrow">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Notre support est disponible 24/7 via notre serveur Discord. C'est le moyen le plus rapide pour obtenir une réponse. Tu peux aussi nous contacter par email.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="nav-logo" style="font-size:20px;">SWR<span style="color:var(--accent)">.</span></div>
+        <p>Solutions logicielles gaming premium. Livraison instantanée, indétectable, mis à jour en permanence.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Produits</h5>
+        <a onclick="scrollToSection('products')">Valorant</a>
+        <a onclick="scrollToSection('products')">CS2</a>
+        <a onclick="scrollToSection('products')">Fortnite</a>
+        <a onclick="scrollToSection('products')">FiveM</a>
+      </div>
+      <div class="footer-col">
+        <h5>Compte</h5>
+        <a onclick="openAuth('login')">Se connecter</a>
+        <a onclick="openAuth('register')">S'inscrire</a>
+      </div>
+      <div class="footer-col">
+        <h5>Légal</h5>
+        <a href="#">Conditions</a>
+        <a href="#">Confidentialité</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 SWR Solution. Tous droits réservés.</p>
+    </div>
+  </footer>
+</div>
+
+<!-- USER DASHBOARD -->
+<div id="page-dashboard" class="page">
+  <div class="dash-layout">
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Principal</div>
+        <div class="sidebar-item active" onclick="switchTab('dash', 'overview', this)">
+          <span class="sidebar-icon">◈</span> Aperçu
+        </div>
+        <div class="sidebar-item" onclick="switchTab('dash', 'products', this)">
+          <span class="sidebar-icon">⬡</span> Mes produits
+        </div>
+        <div class="sidebar-item" onclick="switchTab('dash', 'keys', this)">
+          <span class="sidebar-icon">⌗</span> Mes clés
+        </div>
+        <div class="sidebar-item" onclick="switchTab('dash', 'orders', this)">
+          <span class="sidebar-icon">◷</span> Historique
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Compte</div>
+        <div class="sidebar-item" onclick="logout()">
+          <span class="sidebar-icon">⟵</span> Déconnexion
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-main">
+      <div id="dash-overview" class="tab-content active">
+        <div class="dash-header">
+          <h1 class="dash-title">Bonjour, <span id="userName">Joueur</span> 👋</h1>
+          <p class="dash-subtitle">Bienvenue sur ton dashboard SWR Solution</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-label">Produits actifs</div>
+            <div class="stat-card-value" id="dashActiveProducts">0</div>
+            <div class="stat-card-change">En cours</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Clés totales</div>
+            <div class="stat-card-value" id="dashTotalKeys">0</div>
+            <div class="stat-card-change">Actives</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Total dépensé</div>
+            <div class="stat-card-value" id="dashTotalSpent">€0.00</div>
+            <div class="stat-card-change">Depuis le début</div>
+          </div>
+        </div>
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">Mes produits actifs</div>
+            <button class="btn btn-accent btn-sm" onclick="showPage('home'); scrollToSection('products')">+ Acheter</button>
+          </div>
+          <div id="dashProductsList" style="padding:20px;"></div>
+        </div>
+      </div>
+
+      <div id="dash-products" class="tab-content">
+        <div class="dash-header">
+          <h1 class="dash-title">Mes Produits</h1>
+          <p class="dash-subtitle">Tous tes logiciels achetés</p>
+        </div>
+        <div id="dashProductsFull"></div>
+      </div>
+
+      <div id="dash-keys" class="tab-content">
+        <div class="dash-header">
+          <h1 class="dash-title">Mes Clés</h1>
+          <p class="dash-subtitle">Tes licences et clés d'activation</p>
+        </div>
+        <div id="dashKeysList"></div>
+      </div>
+
+      <div id="dash-orders" class="tab-content">
+        <div class="dash-header">
+          <h1 class="dash-title">Historique</h1>
+          <p class="dash-subtitle">Toutes tes commandes</p>
+        </div>
+        <div class="table-card">
+          <table>
+            <thead><tr><th>Produit</th><th>Plan</th><th>Prix</th><th>Date</th><th>Statut</th></tr></thead>
+            <tbody id="dashOrdersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="page-admin" class="page">
+  <div class="dash-layout">
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label" style="color:var(--red)">ADMIN</div>
+        <div class="sidebar-item active" onclick="switchTab('admin', 'overview', this)">
+          <span class="sidebar-icon">◈</span> Vue d'ensemble
+        </div>
+        <div class="sidebar-item" onclick="switchTab('admin', 'revenue', this)">
+          <span class="sidebar-icon">$</span> Revenus
+        </div>
+        <div class="sidebar-item" onclick="switchTab('admin', 'users', this)">
+          <span class="sidebar-icon">◉</span> Utilisateurs
+        </div>
+        <div class="sidebar-item" onclick="switchTab('admin', 'orders', this)">
+          <span class="sidebar-icon">◷</span> Commandes
+        </div>
+        <div class="sidebar-item" onclick="switchTab('admin', 'keys', this)">
+          <span class="sidebar-icon">⌗</span> Gérer clés
+        </div>
+        <div class="sidebar-item" onclick="switchTab('admin', 'products', this)">
+          <span class="sidebar-icon">⬡</span> Produits
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-item" onclick="logout()">
+          <span class="sidebar-icon">⟵</span> Déconnexion
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-main">
+      <div id="admin-overview" class="tab-content active">
+        <div class="dash-header">
+          <h1 class="dash-title">Dashboard Admin</h1>
+          <p class="dash-subtitle">Vue d'ensemble de la plateforme SWR Solution</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-label">Chiffre d'affaires</div>
+            <div class="stat-card-value" id="adminCaTotal">€0</div>
+            <div class="stat-card-change">Total</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Bénéfice net</div>
+            <div class="stat-card-value" id="adminProfitTotal">€0</div>
+            <div class="stat-card-change" id="adminMarginTotal">Marge 0%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Utilisateurs</div>
+            <div class="stat-card-value" id="adminUsersCount">0</div>
+            <div class="stat-card-change">Total</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Commandes</div>
+            <div class="stat-card-value" id="adminOrdersCount">0</div>
+            <div class="stat-card-change">Total</div>
+          </div>
+        </div>
+
+        <div class="revenue-block">
+          <div class="section-label">Performance financière</div>
+          <div class="revenue-main" id="adminCaDisplay">€0</div>
+          <div class="revenue-sub">Chiffre d'affaires total</div>
+          <div class="revenue-details">
+            <div>
+              <div class="revenue-detail-label">Coûts totaux</div>
+              <div class="revenue-detail-val" style="color:var(--red);" id="adminCostsDisplay">€0</div>
+            </div>
+            <div>
+              <div class="revenue-detail-label">Bénéfice total</div>
+              <div class="revenue-detail-val" style="color:var(--accent);" id="adminProfitDisplay">€0</div>
+            </div>
+            <div>
+              <div class="revenue-detail-label">Marge</div>
+              <div class="revenue-detail-val" id="adminMarginDisplay">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">Ventes par produit</div>
+          </div>
+          <div style="padding: 24px;" id="adminProductChart"></div>
+        </div>
+      </div>
+
+      <div id="admin-revenue" class="tab-content">
+        <div class="dash-header">
+          <h1 class="dash-title">Revenus & Bénéfices</h1>
+          <p class="dash-subtitle">Analyse financière détaillée</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-label">CA Total</div>
+            <div class="stat-card-value" id="revCaTotal">€0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Coûts Totaux</div>
+            <div class="stat-card-value" style="color:var(--red)" id="revCostsTotal">€0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Bénéfice Total</div>
+            <div class="stat-card-value" id="revProfitTotal">€0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Marge Moyenne</div>
+            <div class="stat-card-value" id="revMargin">0%</div>
+          </div>
+        </div>
+        <div class="table-card">
+          <div class="table-header"><div class="table-title">Top produits par CA</div></div>
+          <table>
+            <thead><tr><th>Produit</th><th>Unités</th><th>CA</th><th>Coûts</th><th>Bénéfice</th><th>Marge</th></tr></thead>
+            <tbody id="adminTopProductsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="admin-users" class="tab-content">
+        <div class="dash-header">
+          <h1 class="dash-title">Utilisateurs</h1>
+          <p class="dash-subtitle">Gestion des comptes clients</p>
+        </div>
+        <div class="table-card">
+          <div class="table-header"><div class="table-title">Tous les utilisateurs</div></div>
+          <table>
+            <thead><tr><th>Utilisateur</th><th>Email</th><th>Rôle</th><th>Produits</th><th>Dépensé</th><th>Statut</th></tr></thead>
+            <tbody id="adminUsersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="admin-orders" class="tab-content">
+        <div class="dash-header">
+          <h1 class="dash-title">Commandes</h1>
+          <p class="dash-subtitle">Toutes les transactions</p>
+        </div>
+        <div class="table-card">
+          <table>
+            <thead><tr><th>#</th><th>Client</th><th>Produit</th><th>Plan</th><th>Prix</th><th>Coût</th><th>Profit</th><th>Date</th><th>Statut</th></tr></thead>
+            <tbody id="adminOrdersTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="admin-keys" class="tab-content">
+        <div class="dash-header">
+          <h1 class="dash-title">Gestion des Clés</h1>
+          <p class="dash-subtitle">Générer et attribuer des licences</p>
+        </div>
+        <div class="table-card" style="padding:24px; margin-bottom:16px">
+          <h3 class="table-title" style="margin-bottom:16px">Générer une clé</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:end">
+            <div>
+              <label class="form-label">Produit</label>
+              <select class="form-input" id="keyProductSelect"></select>
+            </div>
+            <div>
+              <label class="form-label">Plan</label>
+              <select class="form-input" id="keyPlanSelect"></select>
+            </div>
+            <div>
+              <label class="form-label">Utilisateur (email)</label>
+              <input class="form-input" id="keyUserInput" placeholder="email@exemple.com">
+            </div>
+            <button class="btn btn-accent" onclick="generateKey()">Générer</button>
+          </div>
+          <div id="generatedKeyDisplay" style="margin-top:16px"></div>
+        </div>
+        <div class="table-card">
+          <div class="table-header"><div class="table-title">Toutes les clés</div></div>
+          <table>
+            <thead><tr><th>Clé</th><th>Produit</th><th>Utilisateur</th><th>Plan</th><th>Expiration</th><th>Statut</th></tr></thead>
+            <tbody id="adminKeysTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="admin-products" class="tab-content">
+        <div class="dash-header">
+          <h1 class="dash-title">Gestion Produits</h1>
+          <p class="dash-subtitle">Catalogue et tarification — Modifie tout !</p>
+        </div>
+        <div class="table-card">
+          <div class="table-header">
+            <div class="table-title">Produits actifs</div>
+            <button class="btn btn-accent btn-sm" onclick="openProductEditor()">+ Ajouter produit</button>
+          </div>
+          <table>
+            <thead><tr><th>Produit</th><th>Catégorie</th><th>Prix</th><th>Coût</th><th>Ventes</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody id="adminProductsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('authModal')">×</button>
+    
+    <div id="loginForm">
+      <h3>Bon retour 👋</h3>
+      <p class="modal-sub">Connecte-toi pour accéder à tes produits</p>
+      <div class="form-error" id="loginError"></div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" id="loginEmail" placeholder="ton@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mot de passe</label>
+        <input type="password" class="form-input" id="loginPassword" placeholder="••••••••">
+      </div>
+      <button class="btn btn-accent form-submit" onclick="doLogin()">Se connecter</button>
+      <div class="modal-switch">Pas de compte ? <a onclick="switchToRegister()">S'inscrire</a></div>
+      <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-dark btn-sm" onclick="fillDemo('user@swr.com','password')">👤 Démo User</button>
+        <button class="btn btn-dark btn-sm" onclick="fillDemo('admin@swr.com','admin123')">🛡️ Démo Admin</button>
+      </div>
+    </div>
+
+    <div id="registerForm" style="display:none">
+      <h3>Bienvenue 🚀</h3>
+      <p class="modal-sub">Crée ton compte SWR Solution</p>
+      <div class="form-error" id="registerError"></div>
+      <div class="form-group">
+        <label class="form-label">Nom d'utilisateur</label>
+        <input type="text" class="form-input" id="regUsername" placeholder="ProGamer99">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" id="regEmail" placeholder="ton@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mot de passe</label>
+        <input type="password" class="form-input" id="regPassword" placeholder="••••••••">
+      </div>
+      <button class="btn btn-accent form-submit" onclick="doRegister()">Créer mon compte</button>
+      <div class="modal-switch">Déjà un compte ? <a onclick="switchToLogin()">Se connecter</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal product-modal">
+    <button class="modal-close" onclick="closeModal('productModal')">×</button>
+    <div id="productModalContent"></div>
+  </div>
+</div>
+
+<!-- PRODUCT EDITOR -->
+<div class="modal-overlay" id="productEditorModal">
+  <div class="modal modal-large">
+    <button class="modal-close" onclick="closeModal('productEditorModal')">×</button>
+    <h3 id="editorTitle">Nouveau produit</h3>
+    <p class="modal-sub">Configure tous les détails</p>
+    
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      <div class="form-group">
+        <label class="form-label">Nom du produit</label>
+        <input class="form-input" id="editName" placeholder="Val Full">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Jeu / Catégorie</label>
+        <input class="form-input" id="editGame" placeholder="Valorant">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-textarea" id="editDescription" placeholder="Description complète..."></textarea>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px">
+      <div class="form-group">
+        <label class="form-label">Icône (emoji)</label>
+        <input class="form-input" id="editIcon" placeholder="🎯" maxlength="2">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Badge</label>
+        <input class="form-input" id="editBadge" placeholder="-33%">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Statut</label>
+        <select class="form-input" id="editStatus">
+          <option value="undetected">Undetected</option>
+          <option value="testing">Testing</option>
+          <option value="detected">Detected</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">URL Image (16:9)</label>
+      <input class="form-input" id="editImage" placeholder="https://exemple.com/image.jpg">
+      <div class="image-preview" id="imagePreviewBox" style="display:none">
+        <img id="imagePreviewImg" src="">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Plans & Tarification</label>
+      <div id="plansContainer"></div>
+      <button class="btn btn-dark btn-sm" onclick="addPlanRow()" style="margin-top:8px">+ Ajouter plan</button>
+    </div>
+
+    <div style="display:flex;gap:12px;margin-top:24px">
+      <button class="btn btn-accent" onclick="saveProduct()">Enregistrer</button>
+      <button class="btn btn-ghost" onclick="closeModal('productEditorModal')">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== STORAGE ====================
+const STORAGE_KEY = 'swr_data';
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    products: PRODUCTS,
+    users: USERS_DB,
+    orders: ALL_ORDERS,
+    keys: ALL_KEYS
+  }));
+}
+
+function loadData() {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored) {
+    try {
+      const data = JSON.parse(stored);
+      if (data.products) PRODUCTS.splice(0, PRODUCTS.length, ...data.products);
+      if (data.users) Object.assign(USERS_DB, data.users);
+      if (data.orders) ALL_ORDERS.splice(0, ALL_ORDERS.length, ...data.orders);
+      if (data.keys) ALL_KEYS.splice(0, ALL_KEYS.length, ...data.keys);
+    } catch(e) {}
+  }
+}
+
+// ==================== DATA ====================
+const PRODUCTS = [];
+const USERS_DB = {
+  "user@swr.com": {
+    name: "ProGamer", email: "user@swr.com", password: "password", role: "user",
+    orders: [], keys: []
+  },
+  "admin@swr.com": {
+    name: "Admin", email: "admin@swr.com", password: "admin123", role: "admin",
+    orders: [], keys: []
+  }
+};
+const ALL_ORDERS = [];
+const ALL_KEYS = [];
+
+let currentUser = null;
+let editingProductId = null;
+
+// ==================== NAVIGATION ====================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function scrollToSection(id) {
+  showPage('home');
+  setTimeout(() => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+
+function switchTab(page, tab, el) {
+  document.querySelectorAll(\`#page-\${page} .tab-content\`).forEach(t => t.classList.remove('active'));
+  document.getElementById(\`\${page}-\${tab}\`).classList.add('active');
+  document.querySelectorAll(\`#page-\${page} .sidebar-item\`).forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ==================== AUTH ====================
+function openAuth(mode = 'login') {
+  document.getElementById('authModal').classList.add('open');
+  if (mode === 'register') switchToRegister(); else switchToLogin();
+}
+
+function switchToLogin() {
+  document.getElementById('loginForm').style.display = 'block';
+  document.getElementById('registerForm').style.display = 'none';
+}
+
+function switchToRegister() {
+  document.getElementById('loginForm').style.display = 'none';
+  document.getElementById('registerForm').style.display = 'block';
+}
+
+function fillDemo(email, pass) {
+  document.getElementById('loginEmail').value = email;
+  document.getElementById('loginPassword').value = pass;
+}
+
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPassword').value;
+  const errEl = document.getElementById('loginError');
+
+  const user = USERS_DB[email];
+  if (!user || user.password !== pass) {
+    errEl.textContent = 'Email ou mot de passe incorrect.';
+    errEl.classList.add('show');
+    return;
+  }
+
+  currentUser = user;
+  closeModal('authModal');
+  updateNav();
+
+  if (user.role === 'admin') {
+    showPage('admin');
+    loadAdminDash();
+  } else {
+    showPage('dashboard');
+    loadUserDash();
+  }
+}
+
+function doRegister() {
+  const username = document.getElementById('regUsername').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass = document.getElementById('regPassword').value;
+  const errEl = document.getElementById('registerError');
+
+  if (!username || !email || !pass) {
+    errEl.textContent = 'Remplis tous les champs.';
+    errEl.classList.add('show');
+    return;
+  }
+
+  if (USERS_DB[email]) {
+    errEl.textContent = 'Email déjà utilisé.';
+    errEl.classList.add('show');
+    return;
+  }
+
+  USERS_DB[email] = {
+    name: username, email, password: pass, role: 'user',
+    orders: [], keys: []
+  };
+  saveData();
+
+  currentUser = USERS_DB[email];
+  closeModal('authModal');
+  updateNav();
+  showPage('dashboard');
+  loadUserDash();
+}
+
+function logout() {
+  currentUser = null;
+  updateNav();
+  showPage('home');
+}
+
+function updateNav() {
+  const nav = document.getElementById('navActions');
+  if (currentUser) {
+    const dashPage = currentUser.role === 'admin' ? 'admin' : 'dashboard';
+    nav.innerHTML = \`
+      <span style="font-size:13px;color:var(--muted)">Salut, \${currentUser.name}</span>
+      <button class="btn btn-ghost" onclick="showPage('\${dashPage}'); \${currentUser.role === 'admin' ? 'loadAdminDash()' : 'loadUserDash()'}">Dashboard</button>
+      <button class="btn btn-accent" onclick="logout()">Déconnexion</button>
+    \`;
+  } else {
+    nav.innerHTML = \`
+      <button class="btn btn-ghost" onclick="openAuth('login')">Se connecter</button>
+      <button class="btn btn-accent" onclick="openAuth('register')">Commencer</button>
+    \`;
+  }
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ==================== PRODUCTS ====================
+function renderProducts(filter = 'all') {
+  const grid = document.getElementById('productsGrid');
+  const filtered = filter === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === filter);
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📦</div><p>Aucun produit disponible.</p></div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(p => {
+    const minPrice = p.plans && p.plans.length > 0 ? Math.min(...p.plans.map(pl => pl.price)) : 0;
+    const icon = p.icon || '🎯';
+    const imgHtml = p.image 
+      ? \`<img src="\${p.image}" alt="\${p.name}" loading="lazy" onerror="this.remove()">\${icon}\`
+      : icon;
+    
+    return \`
+    <div class="product-card" onclick="openProductModal(\${p.id})">
+      <div class="product-img">
+        \${imgHtml}
+        \${p.badge ? \`<div class="product-badge">\${p.badge}</div>\` : ''}
+        <div class="product-category-tag">\${p.game}</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">\${p.name}</div>
+        <div class="product-desc">\${p.description || ''}</div>
+        <div class="product-footer">
+          <div>
+            <span class="price-from">À partir de</span>
+            <span class="price-current">€\${minPrice.toFixed(2)}</span>
+          </div>
+          <button class="product-buy-btn">Acheter</button>
+        </div>
+      </div>
+    </div>
+  \`}).join('');
+}
+
+function updateCategoryTabs() {
+  const categories = [...new Set(PRODUCTS.map(p => p.category))];
+  const tabs = document.getElementById('categoryTabs');
+  tabs.innerHTML = \`
+    <button class="cat-tab active" onclick="filterProducts('all', this)">Tout</button>
+    \${categories.map(cat => \`<button class="cat-tab" onclick="filterProducts('\${cat}', this)">\${cat}</button>\`).join('')}
+  \`;
+}
+
+function filterProducts(cat, btn) {
+  document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProducts(cat);
+}
+
+function openProductModal(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+
+  const imgHtml = p.image 
+    ? \`<img src="\${p.image}" alt="\${p.name}" onerror="this.remove()">\${p.icon||'🎯'}\`
+    : (p.icon || '🎯');
+
+  const modal = document.getElementById('productModalContent');
+  modal.innerHTML = \`
+    <div class="product-modal-img">\${imgHtml}</div>
+    <div style="margin-bottom:6px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--accent)">\${p.game}</div>
+    <h3 style="font-size:24px;margin-bottom:8px">\${p.name}</h3>
+    <p style="color:var(--muted);margin-bottom:20px">\${p.description}</p>
+    <label class="form-label">Choisir un plan</label>
+    <div class="plans-grid">
+      \${p.plans.map((plan, i) => \`
+        <div class="plan-option \${i===0?'selected':''}" onclick="selectPlan(this,\${i})" data-plan="\${i}">
+          \${plan.best ? '<div class="plan-best">Populaire</div>' : ''}
+          <div class="plan-name">\${plan.name}</div>
+          <div class="plan-price">€\${plan.price.toFixed(2)}</div>
+        </div>
+      \`).join('')}
+    </div>
+    <button class="btn btn-accent btn-lg" style="width:100%;margin-top:20px" onclick="purchaseProduct(\${p.id})">
+      Acheter — <span id="modalPrice">€\${p.plans[0].price.toFixed(2)}</span>
+    </button>
+    <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:10px">Livraison instantanée · Sécurisé</p>
+  \`;
+
+  document.getElementById('productModal').classList.add('open');
+}
+
+function selectPlan(el, idx) {
+  el.closest('.plans-grid').querySelectorAll('.plan-option').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const priceText = el.querySelector('.plan-price').textContent;
+  const priceEl = document.getElementById('modalPrice');
+  if (priceEl) priceEl.textContent = priceText;
+}
+
+function purchaseProduct(productId) {
+  if (!currentUser) {
+    closeModal('productModal');
+    openAuth('login');
+    return;
+  }
+
+  const p = PRODUCTS.find(x => x.id === productId);
+  const selectedCard = document.querySelector('.plan-option.selected');
+  const planIdx = selectedCard ? parseInt(selectedCard.getAttribute('data-plan')) : 0;
+  const plan = p.plans[planIdx];
+
+  const key = 'SWR-' + p.name.replace(/[^A-Z]/gi,'').substring(0,3).toUpperCase() + '-' + 
+    Math.random().toString(36).substring(2,6).toUpperCase() + '-' + 
+    Math.floor(Math.random()*9999);
+
+  const expDate = new Date();
+  if (plan.period === 'day') expDate.setDate(expDate.getDate() + 1);
+  else if (plan.period === 'week') expDate.setDate(expDate.getDate() + 7);
+  else if (plan.period === 'month') expDate.setMonth(expDate.getMonth() + 1);
+  const expStr = plan.period === 'lifetime' ? 'Lifetime' : expDate.toLocaleDateString('fr-FR');
+
+  const order = {
+    id: 'SWR-' + Math.floor(Math.random()*9000+1000),
+    client: currentUser.name, email: currentUser.email,
+    product: p.name, plan: plan.name, price: plan.price,
+    cost: plan.cost || 0, profit: plan.price - (plan.cost || 0),
+    date: new Date().toISOString().split('T')[0], status: 'completed'
+  };
+
+  const keyObj = { key, product: p.name, user: currentUser.email, plan: plan.name, expires: expStr, status: 'active' };
+
+  currentUser.orders.push(order);
+  currentUser.keys.push(keyObj);
+  ALL_ORDERS.push(order);
+  ALL_KEYS.push(keyObj);
+  saveData();
+
+  document.getElementById('productModalContent').innerHTML = \`
+    <div style="text-align:center;padding:20px 0">
+      <div style="font-size:48px;margin-bottom:16px">✅</div>
+      <h3>Achat confirmé !</h3>
+      <p style="color:var(--muted);margin-bottom:20px">\${p.name} — \${plan.name}</p>
+      <div class="key-box">
+        <span>\${key}</span>
+        <button class="copy-btn" onclick="navigator.clipboard.writeText('\${key}');this.textContent='Copié!';setTimeout(()=>this.textContent='Copier',2000)">Copier</button>
+      </div>
+      <button class="btn btn-accent btn-sm" style="margin-top:16px" onclick="closeModal('productModal');showPage('dashboard');loadUserDash()">Mon dashboard</button>
+    </div>
+  \`;
+}
+
+// ==================== USER DASHBOARD ====================
+function loadUserDash() {
+  if (!currentUser) return;
+  document.getElementById('userName').textContent = currentUser.name;
+
+  const totalSpent = (currentUser.orders || []).reduce((s, o) => s + o.price, 0);
+  const activeKeys = (currentUser.keys || []).filter(k => k.status === 'active').length;
+
+  document.getElementById('dashActiveProducts').textContent = activeKeys;
+  document.getElementById('dashTotalKeys').textContent = (currentUser.keys || []).length;
+  document.getElementById('dashTotalSpent').textContent = '€' + totalSpent.toFixed(2);
+
+  const productsList = document.getElementById('dashProductsList');
+  const activeOnes = (currentUser.keys || []).filter(k => k.status === 'active');
+  if (activeOnes.length === 0) {
+    productsList.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📦</div><p>Aucun produit actif.</p></div>';
+  } else {
+    productsList.innerHTML = activeOnes.map(k => {
+      const prod = PRODUCTS.find(p => p.name === k.product);
+      return \`
+        <div class="table-card" style="padding:20px;margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div>
+              <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700">\${k.product}</div>
+              <div style="font-size:12px;color:var(--muted)">\${prod?.game || ''}</div>
+            </div>
+            <span class="badge badge-green">Actif</span>
+          </div>
+          <div class="key-box">
+            <span>\${k.key}</span>
+            <button class="copy-btn" onclick="navigator.clipboard.writeText('\${k.key}');this.textContent='Copié!';setTimeout(()=>this.textContent='Copier',2000)">Copier</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:8px">Expire: \${k.expires}</div>
+        </div>
+      \`;
+    }).join('');
+  }
+
+  const productsFull = document.getElementById('dashProductsFull');
+  productsFull.innerHTML = (currentUser.keys || []).map(k => {
+    const prod = PRODUCTS.find(p => p.name === k.product);
+    return \`
+      <div class="table-card" style="padding:20px;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div>
+            <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:700">\${k.product}</div>
+            <div style="font-size:12px;color:var(--muted)">\${prod?.game || ''} · Expire: \${k.expires}</div>
+          </div>
+          <span class="badge \${k.status==='active'?'badge-green':'badge-gray'}">\${k.status==='active'?'Actif':'Expiré'}</span>
+        </div>
+      </div>
+    \`;
+  }).join('') || '<div class="empty-state"><div class="empty-state-icon">📦</div><p>Aucun produit.</p></div>';
+
+  const keysList = document.getElementById('dashKeysList');
+  keysList.innerHTML = (currentUser.keys || []).map(k => \`
+    <div class="table-card" style="padding:20px;margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700">\${k.product}</div>
+          <div style="font-size:12px;color:var(--muted)">Expire: \${k.expires}</div>
+        </div>
+        <span class="badge \${k.status==='active'?'badge-green':'badge-gray'}">\${k.status==='active'?'Actif':'Expiré'}</span>
+      </div>
+      <div class="key-box">
+        <span>\${k.key}</span>
+        <button class="copy-btn" onclick="navigator.clipboard.writeText('\${k.key}');this.textContent='Copié!';setTimeout(()=>this.textContent='Copier',2000)">Copier</button>
+      </div>
+    </div>
+  \`).join('') || '<div class="empty-state"><div class="empty-state-icon">🔑</div><p>Aucune clé.</p></div>';
+
+  const ordersTable = document.getElementById('dashOrdersTable');
+  ordersTable.innerHTML = (currentUser.orders || []).map(o => \`
+    <tr>
+      <td style="font-weight:500">\${o.product}</td>
+      <td>\${o.plan}</td>
+      <td style="color:var(--accent)">€\${o.price.toFixed(2)}</td>
+      <td style="color:var(--muted)">\${o.date}</td>
+      <td><span class="badge badge-green">Complété</span></td>
+    </tr>
+  \`).join('') || '<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--muted)">Aucune commande</td></tr>';
+}
+
+// ==================== ADMIN DASHBOARD ====================
+function loadAdminDash() {
+  calculateFinancials();
+  
+  const chartContainer = document.getElementById('adminProductChart');
+  const productSales = {};
+  ALL_ORDERS.forEach(o => {
+    productSales[o.product] = (productSales[o.product] || 0) + o.price;
+  });
+  
+  const sorted = Object.entries(productSales).sort((a,b) => b[1]-a[1]);
+  const max = sorted.length > 0 ? sorted[0][1] : 1;
+  
+  if (sorted.length === 0) {
+    chartContainer.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📊</div><p>Aucune vente</p></div>';
+  } else {
+    chartContainer.innerHTML = \`<div class="chart-bar-container">\` +
+      sorted.map(([name, val]) => \`
+        <div class="chart-bar-row">
+          <div class="chart-bar-label">\${name}</div>
+          <div class="chart-bar-track">
+            <div class="chart-bar-fill" style="width:\${(val/max*100).toFixed(0)}%"></div>
+          </div>
+          <div class="chart-bar-val">€\${val.toFixed(0)}</div>
+        </div>
+      \`).join('') + \`</div>\`;
+  }
+
+  const topTable = document.getElementById('adminTopProductsTable');
+  topTable.innerHTML = sorted.map(([name, val]) => {
+    const unitsSold = ALL_ORDERS.filter(o=>o.product===name).length;
+    const totalCost = ALL_ORDERS.filter(o=>o.product===name).reduce((s, o) => s + (o.cost || 0), 0);
+    const profit = val - totalCost;
+    const margin = val > 0 ? (profit / val * 100).toFixed(0) : 0;
+    
+    return \`
+    <tr>
+      <td style="font-weight:500">\${name}</td>
+      <td>\${unitsSold}</td>
+      <td style="color:var(--accent)">€\${val.toFixed(2)}</td>
+      <td style="color:var(--red)">€\${totalCost.toFixed(2)}</td>
+      <td style="color:var(--accent)">€\${profit.toFixed(2)}</td>
+      <td><span class="badge badge-green">\${margin}%</span></td>
+    </tr>
+  \`}).join('') || '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--muted)">Aucune vente</td></tr>';
+
+  const allUsersList = Object.values(USERS_DB).map(u => ({
+    name: u.name,
+    email: u.email,
+    role: u.role,
+    products: (u.keys || []).length,
+    spent: (u.orders || []).reduce((s, o) => s + o.price, 0),
+    status: u.status || 'active'
+  }));
+  
+  const usersTable = document.getElementById('adminUsersTable');
+  usersTable.innerHTML = allUsersList.map(u => \`
+    <tr>
+      <td style="font-weight:500">\${u.name}</td>
+      <td style="color:var(--muted);font-size:12px">\${u.email}</td>
+      <td><span class="badge \${u.role==='admin'?'badge-red':'badge-gray'}">\${u.role}</span></td>
+      <td>\${u.products}</td>
+      <td style="color:var(--accent)">€\${u.spent.toFixed(2)}</td>
+      <td><span class="badge \${u.status==='active'?'badge-green':'badge-red'}">\${u.status}</span></td>
+    </tr>
+  \`).join('');
+
+  const ordersTable = document.getElementById('adminOrdersTable');
+  ordersTable.innerHTML = ALL_ORDERS.slice().reverse().map(o => \`
+    <tr>
+      <td style="font-family:monospace;font-size:12px;color:var(--muted)">\${o.id}</td>
+      <td style="font-weight:500">\${o.client}</td>
+      <td>\${o.product}</td>
+      <td>\${o.plan}</td>
+      <td style="color:var(--accent)">€\${o.price.toFixed(2)}</td>
+      <td style="color:var(--red)">€\${(o.cost||0).toFixed(2)}</td>
+      <td style="color:var(--accent)">€\${(o.profit||0).toFixed(2)}</td>
+      <td style="color:var(--muted)">\${o.date}</td>
+      <td><span class="badge badge-green">Complété</span></td>
+    </tr>
+  \`).join('') || '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--muted)">Aucune commande</td></tr>';
+
+  renderAdminKeys(ALL_KEYS);
+  updateKeySelects();
+  renderAdminProductsTable();
+}
+
+function calculateFinancials() {
+  const totalCA = ALL_ORDERS.reduce((s, o) => s + o.price, 0);
+  const totalCosts = ALL_ORDERS.reduce((s, o) => s + (o.cost || 0), 0);
+  const totalProfit = totalCA - totalCosts;
+  const margin = totalCA > 0 ? (totalProfit / totalCA * 100).toFixed(0) : 0;
+
+  document.getElementById('adminCaTotal').textContent = '€' + totalCA.toFixed(0);
+  document.getElementById('adminProfitTotal').textContent = '€' + totalProfit.toFixed(0);
+  document.getElementById('adminMarginTotal').textContent = \`Marge \${margin}%\`;
+  document.getElementById('adminUsersCount').textContent = Object.keys(USERS_DB).length;
+  document.getElementById('adminOrdersCount').textContent = ALL_ORDERS.length;
+
+  document.getElementById('adminCaDisplay').textContent = '€' + totalCA.toFixed(2);
+  document.getElementById('adminCostsDisplay').textContent = '−€' + totalCosts.toFixed(2);
+  document.getElementById('adminProfitDisplay').textContent = '€' + totalProfit.toFixed(2);
+  document.getElementById('adminMarginDisplay').textContent = margin + '%';
+
+  document.getElementById('revCaTotal').textContent = '€' + totalCA.toFixed(2);
+  document.getElementById('revCostsTotal').textContent = '€' + totalCosts.toFixed(2);
+  document.getElementById('revProfitTotal').textContent = '€' + totalProfit.toFixed(2);
+  document.getElementById('revMargin').textContent = margin + '%';
+}
+
+function renderAdminKeys(keys) {
+  const table = document.getElementById('adminKeysTable');
+  table.innerHTML = keys.slice().reverse().map(k => \`
+    <tr>
+      <td style="font-family:monospace;font-size:11px;color:var(--accent)">\${k.key}</td>
+      <td style="font-weight:500">\${k.product}</td>
+      <td style="color:var(--muted);font-size:12px">\${k.user}</td>
+      <td>\${k.plan}</td>
+      <td style="color:var(--muted)">\${k.expires}</td>
+      <td><span class="badge \${k.status==='active'?'badge-green':'badge-gray'}">\${k.status==='active'?'Active':'Expirée'}</span></td>
+    </tr>
+  \`).join('') || '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--muted)">Aucune clé</td></tr>';
+}
+
+function updateKeySelects() {
+  const prodSelect = document.getElementById('keyProductSelect');
+  prodSelect.innerHTML = PRODUCTS.map(p => \`<option value="\${p.name}">\${p.name}</option>\`).join('');
+  if (PRODUCTS.length > 0) updatePlanSelect();
+}
+
+function updatePlanSelect() {
+  const prodName = document.getElementById('keyProductSelect').value;
+  const product = PRODUCTS.find(p => p.name === prodName);
+  const planSelect = document.getElementById('keyPlanSelect');
+  if (product && product.plans) {
+    planSelect.innerHTML = product.plans.map(pl => \`<option value="\${pl.period}">\${pl.name}</option>\`).join('');
+  } else {
+    planSelect.innerHTML = '<option value="month">1 Mois</option>';
+  }
+}
+
+function generateKey() {
+  const product = document.getElementById('keyProductSelect').value;
+  const plan = document.getElementById('keyPlanSelect').value;
+  const userInput = document.getElementById('keyUserInput').value.trim();
+
+  if (!product) {
+    document.getElementById('generatedKeyDisplay').innerHTML = '<div class="form-error show">Sélectionne un produit</div>';
+    return;
+  }
+
+  const prod = PRODUCTS.find(p => p.name === product);
+  const planObj = prod?.plans.find(p => p.period === plan);
+  const planName = planObj?.name || plan;
+
+  const key = 'SWR-' + product.replace(/[^A-Za-z]/g,'').substring(0,3).toUpperCase() + '-' +
+    Math.random().toString(36).substring(2,6).toUpperCase() + '-' +
+    Math.floor(Math.random()*9000+1000);
+
+  const expDate = new Date();
+  if (plan === 'day') expDate.setDate(expDate.getDate() + 1);
+  else if (plan === 'week') expDate.setDate(expDate.getDate() + 7);
+  else if (plan === 'month') expDate.setMonth(expDate.getMonth() + 1);
+  const expires = plan === 'lifetime' ? 'Lifetime' : expDate.toLocaleDateString('fr-FR');
+
+  const keyObj = { key, product, user: userInput || 'Non assigné', plan: planName, expires, status: 'active' };
+  ALL_KEYS.push(keyObj);
+  
+  if (userInput && USERS_DB[userInput]) {
+    if (!USERS_DB[userInput].keys) USERS_DB[userInput].keys = [];
+    USERS_DB[userInput].keys.push(keyObj);
+  }
+
+  saveData();
+  renderAdminKeys(ALL_KEYS);
+
+  document.getElementById('generatedKeyDisplay').innerHTML = \`
+    <div class="form-success">
+      Clé générée avec succès
+      <div class="key-box" style="margin-top:8px">
+        <span>\${key}</span>
+        <button class="copy-btn" onclick="navigator.clipboard.writeText('\${key}');this.textContent='Copié!';setTimeout(()=>this.textContent='Copier',2000)">Copier</button>
+      </div>
+    </div>
+  \`;
+
+  setTimeout(() => {
+    document.getElementById('generatedKeyDisplay').innerHTML = '';
+  }, 5000);
+}
+
+function renderAdminProductsTable() {
+  const table = document.getElementById('adminProductsTable');
+  table.innerHTML = PRODUCTS.map(p => {
+    const sales = ALL_ORDERS.filter(o => o.product === p.name).length;
+    const minPrice = p.plans && p.plans.length > 0 ? Math.min(...p.plans.map(pl => pl.price)) : 0;
+    
+    return \`
+    <tr>
+      <td style="font-weight:500">\${p.icon || '📦'} \${p.name}</td>
+      <td><span class="badge badge-gray">\${p.game}</span></td>
+      <td>€\${minPrice.toFixed(2)}</td>
+      <td style="color:var(--red)">€\${(p.cost || 0).toFixed(2)}</td>
+      <td>\${sales}</td>
+      <td><span class="badge badge-gray">\${p.status}</span></td>
+      <td style="display:flex;gap:6px">
+        <button class="btn btn-dark btn-sm" onclick="editProduct(\${p.id})">Éditer</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteProduct(\${p.id})">Supprimer</button>
+      </td>
+    </tr>
+  \`}).join('') || '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted)">Aucun produit. Crée-en un !</td></tr>';
+}
+
+// ==================== PRODUCT EDITOR ====================
+function openProductEditor(productId = null) {
+  editingProductId = productId;
+  const product = productId ? PRODUCTS.find(p => p.id === productId) : null;
+
+  document.getElementById('editorTitle').textContent = product ? 'Éditer le produit' : 'Nouveau produit';
+
+  if (product) {
+    document.getElementById('editName').value = product.name || '';
+    document.getElementById('editGame').value = product.game || '';
+    document.getElementById('editDescription').value = product.description || '';
+    document.getElementById('editIcon').value = product.icon || '';
+    document.getElementById('editBadge').value = product.badge || '';
+    document.getElementById('editStatus').value = product.status || 'undetected';
+    document.getElementById('editImage').value = product.image || '';
+    
+    if (product.image) {
+      document.getElementById('imagePreviewBox').style.display = 'block';
+      document.getElementById('imagePreviewImg').src = product.image;
+    }
+
+    renderPlanRows(product.plans || []);
+  } else {
+    document.getElementById('editName').value = '';
+    document.getElementById('editGame').value = '';
+    document.getElementById('editDescription').value = '';
+    document.getElementById('editIcon').value = '🎯';
+    document.getElementById('editBadge').value = '';
+    document.getElementById('editStatus').value = 'undetected';
+    document.getElementById('editImage').value = '';
+    document.getElementById('imagePreviewBox').style.display = 'none';
+    
+    renderPlanRows([{ name: '1 Semaine', period: 'week', price: 9.99, old: 14.99, cost: 2.00, best: false }]);
+  }
+
+  document.getElementById('productEditorModal').classList.add('open');
+}
+
+function editProduct(id) {
+  openProductEditor(id);
+}
+
+function renderPlanRows(plans) {
+  const container = document.getElementById('plansContainer');
+  container.innerHTML = plans.map((plan, idx) => \`
+    <div class="plan-editor">
+      <div class="plan-editor-header">
+        <strong style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">Plan \${idx + 1}</strong>
+        <button class="btn btn-danger btn-sm" onclick="removePlan(\${idx})" style="padding:4px 8px;font-size:11px">Supprimer</button>
+      </div>
+      <div class="plan-editor-grid">
+        <div>
+          <label class="form-label">Nom</label>
+          <input class="form-input" data-plan-idx="\${idx}" data-field="name" value="\${plan.name}" placeholder="1 Semaine">
+        </div>
+        <div>
+          <label class="form-label">Période</label>
+          <select class="form-input" data-plan-idx="\${idx}" data-field="period">
+            <option value="day" \${plan.period==='day'?'selected':''}>Jour</option>
+            <option value="week" \${plan.period==='week'?'selected':''}>Semaine</option>
+            <option value="month" \${plan.period==='month'?'selected':''}>Mois</option>
+            <option value="lifetime" \${plan.period==='lifetime'?'selected':''}>Lifetime</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Prix (€)</label>
+          <input class="form-input" type="number" step="0.01" data-plan-idx="\${idx}" data-field="price" value="\${plan.price}" placeholder="9.99">
+        </div>
+        <div>
+          <label class="form-label">Prix barré (€)</label>
+          <input class="form-input" type="number" step="0.01" data-plan-idx="\${idx}" data-field="old" value="\${plan.old || ''}" placeholder="14.99">
+        </div>
+        <div>
+          <label class="form-label">Coût (€)</label>
+          <input class="form-input" type="number" step="0.01" data-plan-idx="\${idx}" data-field="cost" value="\${plan.cost || 0}" placeholder="2.00">
+        </div>
+        <div>
+          <label class="form-label">Badge "Populaire"</label>
+          <select class="form-input" data-plan-idx="\${idx}" data-field="best">
+            <option value="false" \${!plan.best?'selected':''}>Non</option>
+            <option value="true" \${plan.best?'selected':''}>Oui</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  \`).join('');
+}
+
+function addPlanRow() {
+  const allPlans = getPlansFromForm();
+  allPlans.push({ name: '1 Mois', period: 'month', price: 19.99, old: 29.99, cost: 3.00, best: false });
+  renderPlanRows(allPlans);
+}
+
+function removePlan(idx) {
+  const allPlans = getPlansFromForm();
+  allPlans.splice(idx, 1);
+  renderPlanRows(allPlans);
+}
+
+function getPlansFromForm() {
+  const container = document.getElementById('plansContainer');
+  const planEditors = container.querySelectorAll('.plan-editor');
+  
+  return Array.from(planEditors).map((editor, idx) => {
+    const name = editor.querySelector(\`[data-plan-idx="\${idx}"][data-field="name"]\`).value;
+    const period = editor.querySelector(\`[data-plan-idx="\${idx}"][data-field="period"]\`).value;
+    const price = parseFloat(editor.querySelector(\`[data-plan-idx="\${idx}"][data-field="price"]\`).value) || 0;
+    const old = parseFloat(editor.querySelector(\`[data-plan-idx="\${idx}"][data-field="old"]\`).value) || null;
+    const cost = parseFloat(editor.querySelector(\`[data-plan-idx="\${idx}"][data-field="cost"]\`).value) || 0;
+    const best = editor.querySelector(\`[data-plan-idx="\${idx}"][data-field="best"]\`).value === 'true';
+    
+    return { name, period, price, old, cost, best };
+  });
+}
+
+function saveProduct() {
+  const name = document.getElementById('editName').value.trim();
+  const game = document.getElementById('editGame').value.trim();
+  const description = document.getElementById('editDescription').value.trim();
+  const icon = document.getElementById('editIcon').value.trim();
+  const badge = document.getElementById('editBadge').value.trim();
+  const status = document.getElementById('editStatus').value;
+  const image = document.getElementById('editImage').value.trim();
+  const plans = getPlansFromForm();
+
+  if (!name || !game || plans.length === 0) {
+    alert('Remplis au moins le nom, le jeu et un plan.');
+    return;
+  }
+
+  const avgCost = plans.reduce((s, p) => s + (p.cost || 0), 0) / plans.length;
+
+  const productData = {
+    name, game,
+    category: game.toLowerCase().replace(/\\s+/g, ''),
+    description, icon, badge, status, image, plans,
+    cost: avgCost
+  };
+
+  if (editingProductId) {
+    const idx = PRODUCTS.findIndex(p => p.id === editingProductId);
+    if (idx !== -1) {
+      PRODUCTS[idx] = { ...PRODUCTS[idx], ...productData };
+    }
+  } else {
+    const newId = PRODUCTS.length > 0 ? Math.max(...PRODUCTS.map(p => p.id)) + 1 : 1;
+    PRODUCTS.push({ id: newId, ...productData });
+  }
+
+  saveData();
+  renderProducts();
+  updateCategoryTabs();
+  renderAdminProductsTable();
+  updateKeySelects();
+  closeModal('productEditorModal');
+  
+  if (currentUser && currentUser.role === 'admin') {
+    calculateFinancials();
+  }
+}
+
+function deleteProduct(id) {
+  if (!confirm('Supprimer ce produit ?')) return;
+  
+  const idx = PRODUCTS.findIndex(p => p.id === id);
+  if (idx !== -1) {
+    PRODUCTS.splice(idx, 1);
+    saveData();
+    renderProducts();
+    updateCategoryTabs();
+    renderAdminProductsTable();
+    
+    if (currentUser && currentUser.role === 'admin') {
+      calculateFinancials();
+    }
+  }
+}
+
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'editImage') {
+    const url = e.target.value.trim();
+    const preview = document.getElementById('imagePreviewBox');
+    const img = document.getElementById('imagePreviewImg');
+    
+    if (url) {
+      preview.style.display = 'block';
+      img.src = url;
+      img.onerror = () => { preview.style.display = 'none'; };
+    } else {
+      preview.style.display = 'none';
+    }
+  }
+});
+
+// ==================== INIT ====================
+function initFAQ() {
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.onclick = () => q.parentElement.classList.toggle('open');
+  });
+}
+
+function initScrollAnimations() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { 
+      if (e.isIntersecting) { 
+        e.target.classList.add('visible'); 
+        obs.unobserve(e.target); 
+      } 
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+}
+
+loadData();
+
+if (PRODUCTS.length === 0) {
+  PRODUCTS.push(
+    {
+      id: 1, name: "Val Full", game: "Valorant", category: "valorant",
+      icon: "🎯", badge: "-33%", status: "undetected",
+      description: "Pack complet Valorant avec Aimbot, ESP, Triggerbot et Unlock All. Mise à jour automatique.",
+      image: "",
+      cost: 3.50,
+      plans: [
+        { name: "1 Jour", period: "day", price: 7.99, old: 11.99, cost: 1.00 },
+        { name: "1 Semaine", period: "week", price: 19.99, old: 29.99, cost: 3.00, best: true },
+        { name: "1 Mois", period: "month", price: 49.99, old: 74.99, cost: 8.00 }
+      ]
+    },
+    {
+      id: 2, name: "CS2 Predator", game: "CS2", category: "cs2",
+      icon: "💀", badge: "-25%", status: "undetected",
+      description: "Aimbot précis, ESP complet, Wallhack et Triggerbot avancé pour dominer CS2.",
+      image: "",
+      cost: 1.00,
+      plans: [
+        { name: "1 Jour", period: "day", price: 1.50, old: 2.99, cost: 0.30 },
+        { name: "1 Semaine", period: "week", price: 5.99, old: 7.99, cost: 1.00, best: true },
+        { name: "1 Mois", period: "month", price: 14.99, old: 19.99, cost: 2.50 }
+      ]
+    },
+    {
+      id: 3, name: "Perm Spoofer", game: "Tous jeux", category: "spoofer",
+      icon: "🔧", badge: "-20%", status: "undetected",
+      description: "Spoofer HWID permanent qui modifie définitivement ton identifiant matériel. Bypass bans hardware.",
+      image: "",
+      cost: 5.00,
+      plans: [
+        { name: "Lifetime", period: "lifetime", price: 19.99, old: 24.99, cost: 5.00, best: true }
+      ]
+    }
+  );
+  saveData();
+}
+
+renderProducts();
+updateCategoryTabs();
+initFAQ();
+initScrollAnimations();
+
+document.getElementById('keyProductSelect').addEventListener('change', updatePlanSelect);
+</script>
+</body>
+</html>
